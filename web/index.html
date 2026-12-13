@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DataCleaner — Cleaning &amp; Reporting</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Topbar -->
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-mark">▹</div>
+    <div class="brand-text">
+      <div class="brand-name">DataCleaner</div>
+      <div class="brand-sub">Data cleaning &amp; reporting</div>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <span style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:0.6px;font-weight:600">Job</span>
+    <select id="jobSelect"></select>
+    <button id="btnDemo" class="btn btn-accent" type="button">Load demo</button>
+    <button id="btnUpload" class="btn" type="button">Upload</button>
+    <button id="btnTheme" class="btn btn-ghost" type="button" aria-pressed="false">Theme</button>
+    <button id="btnDeleteJob" class="btn btn-danger" type="button">Delete job</button>
+  </div>
+</header>
+
+<!-- Dashboard — shown once a job loads (CSS: visible when #emptyState is hidden) -->
+<main id="dashboard">
+
+  <nav class="section-nav">
+    <a href="#overview">Overview</a>
+    <a href="#quality">Quality</a>
+    <a href="#cleaning">Cleaning</a>
+    <a href="#charts">Charts</a>
+    <a href="#preview">Preview</a>
+    <a href="#report">Report</a>
+  </nav>
+
+  <!-- Overview: KPI cards -->
+  <section id="overview" class="card">
+    <h2>Overview</h2>
+    <div id="kpiGrid" class="kpi-grid"></div>
+  </section>
+
+  <!-- Quality: dimension grid + before/after gauges -->
+  <section id="quality" class="card">
+    <h2>Quality</h2>
+    <div id="qualityGrid" class="quality-grid"></div>
+    <div class="gauge-row">
+      <div class="gauge-card">
+        <h3>Overall before</h3>
+        <div id="gaugeBefore" class="gauge"></div>
+      </div>
+      <div class="gauge-card">
+        <h3>Overall after</h3>
+        <div id="gaugeAfter" class="gauge"></div>
+      </div>
+    </div>
+    <div id="issuesList" class="table-scroll"></div>
+  </section>
+
+  <!-- Cleaning audit log -->
+  <section id="cleaning" class="card">
+    <h2>Cleaning audit</h2>
+    <div id="auditList" class="table-scroll"></div>
+  </section>
+
+  <!-- Charts (ECharts) -->
+  <section id="charts" class="card">
+    <h2>Charts</h2>
+    <div id="chartColumns" class="chart"></div>
+    <div id="chartQuality" class="chart"></div>
+    <div id="chartCategories" class="chart"></div>
+  </section>
+
+  <!-- Preview table + downloads -->
+  <section id="preview" class="card">
+    <h2>Preview</h2>
+    <div class="preview-bar">
+      <div id="previewTabs" class="tabs">
+        <button class="tab active" data-side="raw">Raw</button>
+        <button class="tab" data-side="clean">Clean</button>
+      </div>
+      <div id="previewInfo"></div>
+    </div>
+    <div id="previewTable" class="table-scroll">
+      <table>
+        <thead id="previewHead"></thead>
+        <tbody id="previewBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button id="btnReportHtml" class="btn btn-accent" type="button">Download HTML report</button>
+      <button id="btnReportXlsx" class="btn" type="button">Download XLSX report</button>
+      <button id="btnCleanCsv" class="btn" type="button">Download cleaned CSV</button>
+    </div>
+  </section>
+
+  <!-- Report section -->
+  <section id="report" class="card">
+    <h2>Report</h2>
+    <p style="color:var(--muted);font-size:13px">Downloads above produce a standalone HTML report, an Excel workbook with Summary/Quality/Issues/Audit Log/Cleaned Data/Raw Sample sheets, and the cleaned CSV.</p>
+  </section>
+
+</main>
+
+<!-- Empty state -->
+<section id="emptyState" class="empty">
+  <div class="empty-icon">📁</div>
+  <h2>No job loaded</h2>
+  <p>Load the demo dataset or upload a CSV/Excel file to start cleaning.</p>
+  <div class="btn-row">
+    <button id="emptyDemoBtn" class="btn btn-accent btn-lg" type="button">Load demo dataset</button>
+  </div>
+</section>
+
+<!-- Upload modal -->
+<div id="uploadModal" class="modal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Upload file</h2>
+      <button id="uploadClose" class="btn btn-ghost btn-icon" type="button">×</button>
+    </div>
+    <form id="uploadForm">
+      <div class="field">
+        <label class="field-label">Job name</label>
+        <input id="uploadName" type="text" placeholder="e.g. Q3 customer list (optional)">
+      </div>
+      <div class="field">
+        <label class="field-label">File (.csv / .xlsx)</label>
+        <label class="drop" id="uploadDrop">
+          <input id="uploadFile" type="file" accept=".csv,.xlsx">
+          <span class="drop-title">Drag &amp; drop a file here, or click to browse</span>
+          <span class="drop-sub">CSV or Excel; first row treated as headers</span>
+        </label>
+      </div>
+      <div id="uploadStatus"></div>
+      <div class="btn-row">
+        <button id="uploadSubmit" class="btn btn-accent" type="submit">Start cleaning</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" hidden></div>
+
+<!-- Loading overlay -->
+<div id="loading" class="loading" hidden>
+  <div class="spinner"></div>
+  <div class="loading-text">Working…</div>
+</div>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="js/format.js"></script>
+<script src="js/api.js"></script>
+<script src="js/state.js"></script>
+<script src="js/quality.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/report.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

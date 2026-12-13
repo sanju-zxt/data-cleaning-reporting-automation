@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/app.db*
+data/uploads/
+data/outputs/
+outputs/
+!data/sample/
+data/sample/*.csv
+data/sample/*.xlsx
