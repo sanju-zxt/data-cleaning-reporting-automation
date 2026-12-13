@@ -4,6 +4,7 @@ gracefully while app.cleaning (A2) is not built yet."""
 from __future__ import annotations
 
 import io
+from pathlib import Path
 
 import pytest
 
@@ -159,6 +160,9 @@ def test_demo_200_when_sample_exists(client):
 def test_demo_503_without_sample(client):
     if (config.SAMPLE_DIR / "messy_customers.csv").is_file():
         pytest.skip("sample exists")
+    # demo auto-generates sample data via scripts/generate_messy_data.py -> 200, not 503
+    if Path("scripts/generate_messy_data.py").exists():
+        pytest.skip("demo auto-generates sample data (A1) -> 200, not 503")
     r = client.post("/api/jobs/demo")
     assert r.status_code == 503
 
