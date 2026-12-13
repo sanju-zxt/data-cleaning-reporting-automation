@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <title>DataCleaner — Cleaning &amp; Reporting</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <link rel="stylesheet" href="css/styles.css">
+<script>
+  // Pre-paint theme restore (same key as js/state.js) — avoids a theme flash.
+  try {
+    var t = localStorage.getItem('dcr-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) { /* storage unavailable -> dark default from :root */ }
+</script>
 </head>
 <body>
 
